@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>✨ Uma Constelação para CRISTIELLEM ✨</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Definições de cores e tamanhos em variáveis */
+    :root {
+      --star-size: 35px; 
+      --final-color: #ffccff; /* Rosa suave e brilhante */
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1a2a6c 0%, #000000 100%);
+      font-family: 'Montserrat', sans-serif;
+      text-align: center;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      margin: 0;
+      position: relative;
+    }
+
+    /* Estrela clicável */
+    .star {
+      position: absolute;
+      width: var(--star-size);
+      height: var(--star-size);
+      background: radial-gradient(circle, #fff, #ffccff 50%, transparent 80%);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 15px 3px var(--final-color); 
+      transition: transform 0.2s ease-in-out, opacity 0.5s;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .star:hover {
+      transform: scale(1.3);
+      box-shadow: 0 0 25px 5px var(--final-color);
+    }
+    
+    .star.collected {
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none; 
+    }
+
+    /* Contêiner do Acróstico (NOME) */
+    #name-container {
+      position: absolute;
+      top: 50%; 
+      left: 50%;
+      transform: translate(-50%, -50%); /* Padrão desktop/centro */
+      display: flex;
+      flex-direction: column; 
+      justify-content: center;
+      align-items: flex-start; 
+      font-family: 'Montserrat', sans-serif; 
+      max-width: 90vw;
+      z-index: 5;
+    }
+
+    .acrostic-word {
+      opacity: 0; 
+      margin: 5px 0; 
+      line-height: 1.2;
+      transition: opacity 0.7s ease-out;
+      font-size: 1.4rem; 
+      text-align: left; 
+    }
+
+    .acrostic-letter {
+      font-size: 2em; 
+      color: var(--final-color);
+      display: inline-block; 
+      margin-right: 10px; 
+      text-shadow: 0 0 12px var(--final-color);
+      font-family: 'Bebas Neue', cursive; 
+      font-weight: 600;
+    }
+
+    /* Mensagem Final */
+    #final {
+      position: absolute;
+      bottom: 10vh; /* Padrão desktop */
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.5rem; 
+      color: var(--final-color);
+      display: none;
+      font-family: 'Montserrat', sans-serif; 
+      font-weight: 700;
+      text-shadow: 0 0 20px var(--final-color);
+      padding: 0 10px;
+      max-width: 90vw;
+      line-height: 1.2;
+      text-align: center;
+    }
+    
+    /* Media Queries para responsividade */
+    @media (max-width: 768px) {
+      /* Ajuste para telas de tablet e celular */
+      #name-container {
+        top: 25%; 
+        transform: translate(-50%, 0); 
+      }
+      #final {
+        bottom: 8vh; /* Margem de segurança maior */
+        font-size: 1.8rem;
+      }
+      
+      .acrostic-word {
+        font-size: 1.2rem;
+      }
+      .acrostic-letter {
+         font-size: 1.8em;
+      }
+    }
+    @media (max-width: 480px) {
+      /* Ajuste fino para o menor celular e Git Pages */
+      #name-container {
+        top: 18%; /* Posição MUITO alta para dar espaço total à frase */
+        transform: translate(-50%, 0); 
+      }
+      #final {
+        bottom: 10vh; /* Margem de segurança ENORME para a frase não ser cortada */
+        font-size: 1.5rem; 
+      }
+      
+      .acrostic-word {
+        font-size: 1.1rem;
+      }
+      .acrostic-letter {
+         font-size: 1.6em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="name-container"></div>
+  <div id="final"></div>
+
+  <script>
+    const letters = [
+      ["C", "Carinhosa"],
+      ["R", "Radiante"],
+      ["I", "Incrível"],
+      ["S", "Sensível"],
+      ["T", "Talentosa"],
+      ["I", "Iluminada"],
+      ["E", "Especial"],
+      ["L", "Linda"],
+      ["L", "Leal"],
+      ["E", "Encantadora"],
+      ["M", "Maravilhosa"]
+    ];
+
+    let step = 0; 
+    const total = letters.length;
+    const body = document.body;
+    const nameContainer = document.getElementById("name-container");
+    const finalMessage = "💖 FELIZ UM MÊS DE NAMORO, MEU AMOR 🫰! 💖";
+
+    // Função para o efeito de Digitação
+    function typeWriter(text, element, speed = 75) {
+      element.style.display = "block";
+      let i = 0;
+      function typing() {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        }
+      }
+      typing();
+    }
+    
+    // 1. Prepara todos os elementos do acróstico
+    const acrosticElements = [];
+    letters.forEach((item, index) => {
+      const acrosticWord = document.createElement("div");
+      acrosticWord.className = "acrostic-word";
+      acrosticWord.innerHTML = `<span class="acrostic-letter">${item[0]}</span> ${item[1]}`;
+      acrosticElements[index] = acrosticWord;
+      nameContainer.appendChild(acrosticWord);
+    });
+
+    // 2. Cria as estrelas clicáveis no céu
+    for (let i = 0; i < total; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.top = Math.random() * 65 + "vh"; 
+      star.style.left = Math.random() * 90 + "vw";
+      body.appendChild(star);
+
+      star.onclick = function() {
+        if (step < total) {
+          // A Estrela Clicada SUMIRÁ:
+          star.classList.add('collected');
+          
+          // O NOME APARECERÁ NA ORDEM CORRETA:
+          const wordToShow = acrosticElements[step];
+          wordToShow.style.opacity = 1;
+          
+          step++; 
+
+          // FIM: Se todas as 11 estrelas foram clicadas
+          if (step === total) {
+            setTimeout(() => {
+              typeWriter(finalMessage, document.getElementById("final"));
+            }, 1000); 
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
